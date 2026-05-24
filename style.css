@@ -1,0 +1,71 @@
+:root {
+  --bg: #f5f6f9;
+  --card: #fff;
+  --text: #1c2230;
+  --muted: #6b7488;
+  --border: #e5e8ef;
+  --accent: #5b6b8c;
+  --danger: #c0392b;
+  --ok: #1e8e5a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  min-height: 100vh;
+}
+.topbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 16px;
+  background: #2a3140; color: #fff;
+}
+.brand { font-weight: 800; letter-spacing: .04em; font-size: 13px; }
+.topbar .root { color: rgba(255,255,255,.5); font-size: 12px; font-weight: 600; text-decoration: none; letter-spacing: .03em; }
+.topbar .root:hover { color: #fff; }
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; }
+h1 { font-size: 1.3rem; font-weight: 600; margin: 8px 0 4px; }
+.muted { color: var(--muted); }
+.sub { color: var(--muted); margin: 0 0 20px; font-size: .92rem; }
+
+.section-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 700; margin: 26px 0 10px; }
+
+.app-row {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+}
+.app-name { font-weight: 600; flex: 1; }
+.app-name a { color: var(--text); text-decoration: none; }
+.app-name a:hover { color: var(--accent); }
+.row-actions { display: flex; gap: 6px; }
+
+button, .btn {
+  font: inherit; font-size: .85rem; font-weight: 600;
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; text-decoration: none;
+}
+button:hover, .btn:hover { border-color: var(--accent); color: var(--accent); }
+button.danger:hover { border-color: var(--danger); color: var(--danger); }
+button:disabled { opacity: .5; cursor: default; }
+
+.row-status { font-size: .8rem; color: var(--muted); min-width: 0; }
+.row-status.ok { color: var(--ok); }
+.row-status.err { color: var(--danger); }
+
+.account-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.signin-note {
+  background: #fff8e6; border: 1px solid #f0e0a8; color: #715c1c;
+  padding: 12px 14px; border-radius: 10px; font-size: .9rem; margin-bottom: 18px;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+  background: #2a3140; color: #fff; padding: 9px 16px; border-radius: 999px;
+  font-size: .85rem; opacity: 0; transition: .18s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
