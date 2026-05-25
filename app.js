@@ -51,19 +51,22 @@ function flatten(nodes, prefix) {
   }
   return out
 }
+// Skip dot-prefixed resources — JSS reserves them (.acl/.meta, …) and 403s a
+// PUT to them. Things like .gitignore aren't app content anyway.
+const servable = (p) => !p.split('/').some((s) => s.startsWith('.'))
 async function listSourceFiles(name) {
   // GitHub trees first — always current. jsDelivr caches the @gh-pages ref and
   // can miss freshly-added files (and serves stale content generally).
   try {
     const r = await fetch(`https://api.github.com/repos/solid-apps/${name}/git/trees/gh-pages?recursive=1`)
     if (r.ok) {
-      const t = ((await r.json()).tree || []).filter((x) => x.type === 'blob').map((x) => x.path)
+      const t = ((await r.json()).tree || []).filter((x) => x.type === 'blob').map((x) => x.path).filter(servable)
       if (t.length) return t
     }
   } catch { /* fall through */ }
   const r = await fetch(`https://data.jsdelivr.com/v1/package/gh/solid-apps/${name}@gh-pages/tree`)
   if (!r.ok) throw new Error(`source listing failed (${r.status})`)
-  const f = flatten((await r.json()).files || [], '')
+  const f = flatten((await r.json()).files || [], '').filter(servable)
   if (!f.length) throw new Error(`empty file list for ${name}`)
   return f
 }
@@ -79,7 +82,7 @@ async function updateApp(name) {
     const put = await authFetch(new URL(`../${name}/${f}`, location.href), {
       method: 'PUT', headers: { 'Content-Type': mimeOf(f) }, body: await res.arrayBuffer()
     })
-    if (!put.ok) throw new Error(`PUT ${f} → ${put.status}`)
+    if (!put.ok) continue   // skip files the pod rejects (e.g. reserved names) — don't abort the whole update
     ok++
   }
   return ok
