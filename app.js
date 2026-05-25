@@ -52,19 +52,29 @@ function flatten(nodes, prefix) {
   return out
 }
 async function listSourceFiles(name) {
+  // GitHub trees first — always current. jsDelivr caches the @gh-pages ref and
+  // can miss freshly-added files (and serves stale content generally).
   try {
-    const r = await fetch(`https://data.jsdelivr.com/v1/package/gh/solid-apps/${name}@gh-pages/tree`)
-    if (r.ok) { const f = flatten((await r.json()).files || [], ''); if (f.length) return f }
+    const r = await fetch(`https://api.github.com/repos/solid-apps/${name}/git/trees/gh-pages?recursive=1`)
+    if (r.ok) {
+      const t = ((await r.json()).tree || []).filter((x) => x.type === 'blob').map((x) => x.path)
+      if (t.length) return t
+    }
   } catch { /* fall through */ }
-  const r = await fetch(`https://api.github.com/repos/solid-apps/${name}/git/trees/gh-pages?recursive=1`)
+  const r = await fetch(`https://data.jsdelivr.com/v1/package/gh/solid-apps/${name}@gh-pages/tree`)
   if (!r.ok) throw new Error(`source listing failed (${r.status})`)
-  return ((await r.json()).tree || []).filter((t) => t.type === 'blob').map((t) => t.path)
+  const f = flatten((await r.json()).files || [], '')
+  if (!f.length) throw new Error(`empty file list for ${name}`)
+  return f
 }
 async function updateApp(name) {
   const files = await listSourceFiles(name)
   let ok = 0
   for (const f of files) {
-    const res = await fetch(`https://cdn.jsdelivr.net/gh/solid-apps/${name}@gh-pages/${f}`)
+    // raw.githubusercontent first — always the current commit. jsDelivr serves
+    // stale @gh-pages files with a 200, which would silently re-PUT old code.
+    let res = await fetch(`https://raw.githubusercontent.com/solid-apps/${name}/gh-pages/${f}`)
+    if (!res.ok) res = await fetch(`https://cdn.jsdelivr.net/gh/solid-apps/${name}@gh-pages/${f}`)
     if (!res.ok) continue
     const put = await authFetch(new URL(`../${name}/${f}`, location.href), {
       method: 'PUT', headers: { 'Content-Type': mimeOf(f) }, body: await res.arrayBuffer()
